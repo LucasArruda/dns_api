@@ -17,7 +17,20 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v7
 
+    # OSSAR scans JavaScript/TypeScript, Python and compiled binaries, and fails
+    # when the repository has none of them.
+    - name: Look for files OSSAR can scan
+      id: files
+      shell: bash
+      run: |
+        if [[ -n "$(git ls-files '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx' '*.py' '*.dll' '*.exe' '*.so')" ]]; then
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::notice::OSSAR skipped: no JavaScript, TypeScript, Python or binary files."
+        fi
+
     - name: Install .NET
+      if: steps.files.outputs.found == 'true'
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: |
@@ -25,10 +38,12 @@ jobs:
           8.0.x
 
     - name: Run OSSAR
+      if: steps.files.outputs.found == 'true'
       uses: github/ossar-action@v2.0.0
       id: ossar
 
     - name: Upload OSSAR results
+      if: steps.files.outputs.found == 'true'
       uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ steps.ossar.outputs.sarifFile }}
