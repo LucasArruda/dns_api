@@ -14,7 +14,7 @@ class DnsRecordsController < ApplicationController
     if @dns_record.save
       render json: { id: @dns_record.id }, status: :created
     else
-      render json: @dns_record.errors, status: :unprocessable_entity
+      render json: @dns_record.errors, status: :unprocessable_content
     end
   end
 
