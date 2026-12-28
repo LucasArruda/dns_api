@@ -2,6 +2,10 @@ name: "Rubocop"
 
 on: push
 
+permissions:
+  contents: read
+  security-events: write
+
 jobs:
   rubocop:
     runs-on: ubuntu-latest
@@ -10,7 +14,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
 
     # If running on a self-hosted runner, check it meets the requirements
     # listed at https://github.com/ruby/setup-ruby#using-self-hosted-runners
@@ -18,9 +22,6 @@ jobs:
       uses: ruby/setup-ruby@v1
       with:
         bundler-cache: true
-
-    - name: Install dependencies
-      run: bundle install
 
     - name: Rubocop run
       run: |
@@ -30,6 +31,6 @@ jobs:
         "
 
     - name: Upload Sarif output
-      uses: github/codeql-action/upload-sarif@v1
+      uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: rubocop.sarif

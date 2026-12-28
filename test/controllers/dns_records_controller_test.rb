@@ -102,6 +102,15 @@ class DnsRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response 201
   end
 
+  test 'should not create dns_record without an ip' do
+    assert_no_difference('DnsRecord.count') do
+      post dns_records_url, params: { dns_record: { ip: '' } }, as: :json
+    end
+
+    assert_response 422
+    assert_equal ["can't be blank"], JSON.parse(@response.body)['ip_address']
+  end
+
   test "created dns_record has id returned" do
     post dns_records_url, params: {
         dns_record: {

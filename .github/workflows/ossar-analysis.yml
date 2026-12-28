@@ -1,41 +1,49 @@
-# sample-workflow-windows-latest
-# docs are in the repo
+name: OSSAR
 
-name: OSSAR windows-latest
 on:
   push:
-    branches:
-      - master
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
 
 jobs:
-  sample:
-    name: Open Source Static Analysis Runner
-
+  OSSAR-Scan:
     # OSSAR runs on windows-latest.
-    # ubuntu-latest and macos-latest supporting coming soon
     runs-on: windows-latest
 
     steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
 
-      # Checkout your code repository to scan
-    - uses: actions/checkout@v2
+    # OSSAR scans JavaScript/TypeScript, Python and compiled binaries, and fails
+    # when the repository has none of them.
+    - name: Look for files OSSAR can scan
+      id: files
+      shell: bash
+      run: |
+        if [[ -n "$(git ls-files '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx' '*.py' '*.dll' '*.exe' '*.so')" ]]; then
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::notice::OSSAR skipped: no JavaScript, TypeScript, Python or binary files."
+        fi
 
-    # Ensure a compatible version of dotnet is installed.
-    # The [Microsoft Security Code Analysis CLI](https://aka.ms/mscadocs) is built with dotnet v3.1.201.
-    # A version greater than or equal to v3.1.201 of dotnet must be installed on the agent in order to run this action.
-    # GitHub hosted runners already have a compatible version of dotnet installed and this step may be skipped.
-    # For self-hosted runners, ensure dotnet version 3.1.201 or later is installed by including this action:
-    # - uses: actions/setup-dotnet@v1
-    #   with:
-    #     dotnet-version: '3.1.x'
+    - name: Install .NET
+      if: steps.files.outputs.found == 'true'
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: |
+          6.0.x
+          8.0.x
 
-      # Run open source static analysis tools
     - name: Run OSSAR
-      uses: github/ossar-action@v1
+      if: steps.files.outputs.found == 'true'
+      uses: github/ossar-action@v2.0.0
       id: ossar
 
-      # Upload results to the Security tab
-    - name: Upload results to Security tab
-      uses: github/codeql-action/upload-sarif@v1
+    - name: Upload OSSAR results
+      if: steps.files.outputs.found == 'true'
+      uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ steps.ossar.outputs.sarifFile }}
