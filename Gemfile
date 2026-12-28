@@ -31,7 +31,7 @@ gem 'bootsnap', '>= 1.1.0', require: false
 group :development, :test do
   gem 'rubocop'
   # Call 'debugger' anywhere in the code to stop execution and get a debugger console
-  gem 'debug', platforms: [:mri, :windows], require: 'debug/prelude'
+  gem 'debug', platforms: %i[mri windows], require: 'debug/prelude'
 end
 
 group :development do
@@ -46,4 +46,4 @@ group :test do
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem 'tzinfo-data', platforms: [:windows, :jruby]
+gem 'tzinfo-data', platforms: %i[windows jruby]
