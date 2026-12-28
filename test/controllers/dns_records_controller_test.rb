@@ -102,7 +102,7 @@ class DnsRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response 201
   end
 
-  test "should not create dns_record without an ip" do
+  test 'should not create dns_record without an ip' do
     assert_no_difference('DnsRecord.count') do
       post dns_records_url, params: { dns_record: { ip: '' } }, as: :json
     end
